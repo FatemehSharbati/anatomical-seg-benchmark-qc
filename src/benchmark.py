@@ -15,7 +15,11 @@ def benchmark_cases(cases, segmenter, spacing=(1.0, 1.0, 1.0)):
     rows = []
     for case_id, image, labels in cases:
         pred = segmenter.segment(np.asarray(image, dtype=np.float32))
-        assert pred.shape == np.asarray(labels).shape, "segmenter changed the shape"
+        if pred.shape != np.asarray(labels).shape:
+            raise ValueError(
+                f"benchmark_cases: segmenter changed the shape for case {case_id!r}: "
+                f"got {pred.shape}, expected {np.asarray(labels).shape}"
+            )
         scores = score_labels(pred, labels, spacing=spacing)
         for label_id, m in scores.items():
             rows.append({"case": case_id, "label": label_id, **m})

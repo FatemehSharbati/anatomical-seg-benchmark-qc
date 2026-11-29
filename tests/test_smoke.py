@@ -90,6 +90,21 @@ def test_benchmark_dummy():
     assert rows[0]["dice"] > 0.9, rows[0]
 
 
+def test_benchmark_rejects_shape_changing_segmenter():
+    # an assert used to guard this and vanishes under python -O; a
+    # segmenter that returns the wrong shape must fail loudly instead
+    class ShrinkingSegmenter:
+        name = "shrinking"
+
+        def segment(self, image):
+            return np.zeros(image.shape[:-1], dtype=np.int16)
+
+    image = np.zeros((8, 8, 8), dtype=np.float32)
+    labels = np.zeros((8, 8, 8), dtype=np.int16)
+    with pytest.raises(ValueError, match="segmenter changed the shape"):
+        benchmark_cases([("c0", image, labels)], ShrinkingSegmenter())
+
+
 def test_get_segmenter():
     assert get_segmenter("dummy").name == "dummy"
     try:

@@ -37,7 +37,10 @@ def _surface_voxels(mask):
 
 
 def hausdorff95(pred, target, spacing=(1.0, 1.0, 1.0)):
-    """95th-percentile Hausdorff distance in mm. NaN if either mask is empty."""
+    """95th-percentile Hausdorff distance in mm. NaN if either mask is empty.
+
+    spacing is one value per volume axis, in axis order (z, y, x).
+    """
     pred = np.asarray(pred, dtype=bool)
     target = np.asarray(target, dtype=bool)
     _check_same_shape(pred, target, "hausdorff95")

@@ -72,6 +72,19 @@ def test_hd95_rejects_bad_spacing_and_2d():
         hausdorff95(np.zeros((8, 8), dtype=bool), np.zeros((8, 8), dtype=bool))
 
 
+def test_hd95_anisotropic_spacing_uses_axis_order():
+    # spacing is applied per axis, in axis order (z, y, x): two voxels
+    # one apart along axis 0 are spacing[0] mm apart, not spacing[1]
+    a = np.zeros((8, 8, 8), dtype=bool)
+    a[3, 3, 3] = True
+    b = np.zeros((8, 8, 8), dtype=bool)
+    b[4, 3, 3] = True
+    assert hausdorff95(a, b, spacing=(2.0, 1.0, 1.0)) == 2.0
+    c = np.zeros((8, 8, 8), dtype=bool)
+    c[3, 4, 3] = True
+    assert hausdorff95(a, c, spacing=(1.0, 3.0, 1.0)) == 3.0
+
+
 def test_score_labels_multilabel():
     lab = np.zeros((16, 16, 16), dtype=np.int16)
     lab[2:6, 2:6, 2:6] = 1

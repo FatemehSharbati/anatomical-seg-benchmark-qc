@@ -1,6 +1,13 @@
 """Benchmark runner: synthetic demo or real NIfTI pairs."""
 import argparse
+import sys
 from pathlib import Path
+
+# Running this file as a script puts examples/ on sys.path, not the repo
+# root, so `src` is not importable from a plain
+# `python examples/run_benchmark.py` (the README quickstart). Add the
+# repo root explicitly so the documented command works from anywhere.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import numpy as np
 

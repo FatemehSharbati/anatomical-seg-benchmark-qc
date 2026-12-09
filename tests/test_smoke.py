@@ -1,5 +1,8 @@
 """Smoke tests on synthetic data — no downloads needed."""
 import csv
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -161,3 +164,21 @@ def test_write_summary_drops_nan(tmp_path):
     text = result.read_text()
     assert "| 1 | 2 | 0.850±0.071 | 1.500±0.000 | 0.925±0.035 |" in text
     assert "| 2 | 1 | 1.000±0.000 | n/a | 1.000±0.000 |" in text
+
+
+def test_run_benchmark_example_end_to_end(tmp_path):
+    # the README quickstart runs this file as a script, which used to
+    # fail with ModuleNotFoundError: No module named 'src' — the
+    # script's own directory (examples/) lands on sys.path, not the repo
+    # root. Run it exactly as documented and check the outputs land.
+    root = Path(__file__).resolve().parent.parent
+    out = tmp_path / "demo"
+    r = subprocess.run(
+        [sys.executable, "examples/run_benchmark.py",
+         "--cases", "2", "--out", str(out)],
+        cwd=root, capture_output=True, text=True,
+    )
+    assert r.returncode == 0, r.stderr
+    assert (out / "metrics.csv").exists()
+    assert (out / "summary.md").exists()
+    assert list((out / "qc").glob("*.png")), "no QC overlays written"

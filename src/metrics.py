@@ -24,16 +24,21 @@ def dice_score(pred, target):
 
 
 def _surface_voxels(mask):
-    """Voxels of a binary mask that touch the background (6-connectivity)."""
+    """Voxels of a binary mask that touch the background (6-connectivity).
+
+    The outside of the volume counts as background, so voxels on the
+    volume boundary are surface too. Without that, a mask filling the
+    whole volume has no surface at all and hausdorff95 crashes inside
+    cdist instead of returning 0 for two identical full masks.
+    """
     mask = np.asarray(mask, dtype=bool)
-    inner = np.zeros_like(mask)
-    inner[1:, :, :] |= mask[1:, :, :] & ~mask[:-1, :, :]
-    inner[:-1, :, :] |= mask[:-1, :, :] & ~mask[1:, :, :]
-    inner[:, 1:, :] |= mask[:, 1:, :] & ~mask[:, :-1, :]
-    inner[:, :-1, :] |= mask[:, :-1, :] & ~mask[:, 1:, :]
-    inner[:, :, 1:] |= mask[:, :, 1:] & ~mask[:, :, :-1]
-    inner[:, :, :-1] |= mask[:, :, :-1] & ~mask[:, :, 1:]
-    return np.argwhere(mask & inner).astype(float)
+    padded = np.pad(mask, 1, constant_values=False)
+    touches_background = (
+        ~padded[:-2, 1:-1, 1:-1] | ~padded[2:, 1:-1, 1:-1]
+        | ~padded[1:-1, :-2, 1:-1] | ~padded[1:-1, 2:, 1:-1]
+        | ~padded[1:-1, 1:-1, :-2] | ~padded[1:-1, 1:-1, 2:]
+    )
+    return np.argwhere(mask & touches_background).astype(float)
 
 
 def hausdorff95(pred, target, spacing=(1.0, 1.0, 1.0)):

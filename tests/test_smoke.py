@@ -36,6 +36,17 @@ def test_hd95_identical_is_zero():
     assert hausdorff95(m, m) < 1e-6
 
 
+def test_hd95_full_masks():
+    # a mask filling the whole volume used to have no surface voxels
+    # (boundary voxels only counted next to in-volume background), so
+    # identical full masks crashed in cdist instead of scoring 0
+    full = np.ones((8, 8, 8), dtype=bool)
+    assert hausdorff95(full, full) == 0.0
+    half = np.zeros((8, 8, 8), dtype=bool)
+    half[:4] = True
+    assert np.isfinite(hausdorff95(full, half))
+
+
 def test_hd95_empty_is_nan():
     z = np.zeros((8, 8, 8), dtype=bool)
     assert np.isnan(hausdorff95(z, _ball((8, 8, 8), r=2)))
